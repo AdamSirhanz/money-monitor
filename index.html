@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duit Saku Tracker</title>
+<meta name="theme-color" content="#3b5bdb">
+<meta name="description" content="Jejak perbelanjaan duit saku bulanan dengan formula 20/50/15/15.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#e8f0ff;--ink:#1b2653;--mute:#6b76a0;--card:#fff;--pri:#3b5bdb;--line:#dde5fa}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff;border-radius:6px 32px 32px 32px;padding:22px 20px 26px;box-shadow:0 14px 30px -12px #3b5bdb99}
+header h1{font-size:1.5rem;letter-spacing:-.3px}
+header p{opacity:.85;font-size:.9rem;margin-top:2px}
+.row{display:flex;gap:10px;align-items:center;margin-top:16px}
+input,select{font:inherit;color:var(--ink);border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;width:100%;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid #7048e8;outline-offset:1px}
+header input{border:0;background:#ffffff26;color:#fff;font-weight:700}
+header input::placeholder{color:#ffffffb0}
+header input::-webkit-calendar-picker-indicator{filter:invert(1)}
+.lbl{font-size:.78rem;opacity:.85;display:block;margin-bottom:4px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 16px;background:var(--pri);color:#fff;cursor:pointer}
+button:active{transform:scale(.97)}
+.card{background:var(--card);border-radius:28px 8px 28px 28px;padding:18px;margin-top:16px;box-shadow:0 10px 24px -14px #1b265355}
+.card h2{font-size:1.05rem;margin-bottom:10px}
+.tabs{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:6px}
+.tabs button{flex:1;background:none;color:var(--mute);padding:9px;font-size:.85rem}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #1b265322}
+.donut{position:relative;width:min(260px,76vw);margin:8px auto}
+.donut svg{width:100%;display:block;transform:rotate(-90deg)}
+.donut circle{transition:stroke-dasharray .5s,stroke-dashoffset .5s}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.mid b{font-size:1.6rem}.mid span{font-size:.78rem;color:var(--mute)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:.82rem}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}
+.cat{padding:12px 0;border-top:1px dashed var(--line)}
+.cat:first-of-type{border:0}
+.cat .top{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.95rem}
+.cat small{color:var(--mute);display:block;margin-top:3px}
+.bar{height:10px;background:var(--bg);border-radius:9px;margin-top:8px;overflow:hidden}
+.bar div{height:100%;border-radius:9px;transition:width .5s}
+.over{color:#e03131!important;font-weight:700}
+.form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.tx:first-of-type{border:0}
+.tx .e{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:1.2rem;flex:none}
+.tx .m{flex:1;min-width:0}.tx .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .m small{color:var(--mute)}
+.tx .x{background:none;color:var(--mute);padding:6px 10px;font-size:1.1rem}
+.empty{text-align:center;color:var(--mute);padding:14px 0;font-size:.9rem}
+.tip{font-size:.8rem;color:var(--mute);text-align:center;margin-top:18px}
+#inst{display:none;margin-top:12px;background:#ffffff26;color:#fff;width:100%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🎒 Duit Saku Tracker</h1>
+  <p>Bahagi duit saku ikut formula 20 / 50 / 15 / 15</p>
+  <div class="row">
+    <div style="flex:1"><label class="lbl" for="mon">Bulan</label><input type="month" id="mon"></div>
+    <div style="flex:1"><label class="lbl" for="allow">Duit saku (RM)</label><input type="number" id="allow" inputmode="decimal" min="0" step="0.01" placeholder="cth: 100"></div>
+  </div>
+  <button id="inst">📲 Pasang aplikasi di telefon</button>
+</header>
+
+<section class="card">
+  <div class="tabs" role="tablist">
+    <button id="t1" class="on">Pecahan Duit Saku</button>
+    <button id="t2">Belanja Sebenar</button>
+  </div>
+  <div class="donut">
+    <svg viewBox="0 0 200 200" id="pie"></svg>
+    <div class="mid"><b id="mb">RM0</b><span id="ml"></span></div>
+  </div>
+  <div class="legend" id="leg"></div>
+</section>
+
+<section class="card">
+  <h2>Bajet bulan ni</h2>
+  <div id="cats"></div>
+</section>
+
+<section class="card">
+  <h2>Catat belanja</h2>
+  <div class="form">
+    <div class="two">
+      <input type="number" id="amt" inputmode="decimal" min="0" step="0.01" placeholder="Jumlah (RM)" aria-label="Jumlah">
+      <select id="cat" aria-label="Kategori"></select>
+    </div>
+    <div class="two">
+      <input type="text" id="note" placeholder="Nota (cth: nasi lemak)" maxlength="40" aria-label="Nota">
+      <input type="date" id="date" aria-label="Tarikh">
+    </div>
+    <button id="add">Tambah belanja</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Senarai belanja</h2>
+  <div id="list"></div>
+</section>
+<p class="tip">Tabiat duit yang baik bermula dari duit saku 🌱<br>Data disimpan dalam telefon awak sahaja.</p>
+</div>
+
+<script>
+const CATS=[
+ {k:'simpan',n:'Simpan & Labur',p:.2,c:'#e64980',bg:'#ffe3ee',e:'🐷'},
+ {k:'makan',n:'Makan & Minum',p:.5,c:'#f59f00',bg:'#fff1d0',e:'🍛'},
+ {k:'telefon',n:'Topup & Tambang',p:.15,c:'#1c7ed6',bg:'#dcefff',e:'📱'},
+ {k:'lepak',n:'Lepak & Seronok',p:.15,c:'#7048e8',bg:'#ebe3ff',e:'☕'}];
+const $=id=>document.getElementById(id);
+const KEY='duitsaku.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{allow:{},tx:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const rm=n=>'RM'+(Math.round(n*100)/100).toLocaleString('en-MY',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let view=1;
+$('mon').value=today().slice(0,7);$('date').value=today();
+$('cat').innerHTML=CATS.map(c=>`<option value="${c.k}">${c.e} ${c.n}</option>`).join('');
+
+function render(){
+  const m=$('mon').value,a=+S.allow[m]||0;
+  $('allow').value=a||'';
+  const tx=S.tx.filter(t=>t.d.startsWith(m)).sort((x,y)=>y.d.localeCompare(x.d)||y.id-x.id);
+  const rows=CATS.map(c=>({...c,bud:a*c.p,sp:tx.filter(t=>t.c===c.k).reduce((s,t)=>s+t.a,0)}));
+  const spent=rows.reduce((s,r)=>s+r.sp,0);
+  // donut
+  const vals=rows.map(r=>view?r.bud:r.sp),tot=vals.reduce((x,y)=>x+y,0);
+  const C=2*Math.PI*70;let off=0,h='<circle cx="100" cy="100" r="70" fill="none" stroke="#e8f0ff" stroke-width="34"/>';
+  if(tot>0)vals.forEach((v,i)=>{const l=v/tot*C;h+=`<circle cx="100" cy="100" r="70" fill="none" stroke="${rows[i].c}" stroke-width="34" stroke-dasharray="${Math.max(l-2,0)} ${C-Math.max(l-2,0)}" stroke-dashoffset="${-off}"/>`;off+=l});
+  $('pie').innerHTML=h;
+  $('mb').textContent=view?rm(a):rm(spent);
+  $('ml').textContent=view?'duit saku':(a?'dari '+rm(a):'dibelanjakan');
+  $('leg').innerHTML=rows.map((r,i)=>`<div><i style="background:${r.c}"></i>${r.n}<br><b>${rm(vals[i])}</b>${tot?` · ${Math.round(vals[i]/tot*100)}%`:''}</div>`).join('');
+  // categories
+  $('cats').innerHTML=a?rows.map(r=>{const left=r.bud-r.sp,pc=r.bud?Math.min(r.sp/r.bud*100,100):0;
+    return `<div class="cat"><div class="top"><span>${r.e} ${r.n}</span><span>${rm(r.bud)}</span></div>
+    <div class="bar"><div style="width:${pc}%;background:${left<0?'#e03131':r.c}"></div></div>
+    <small class="${left<0?'over':''}">${left<0?'Lebih '+rm(-left):'Baki '+rm(left)} · guna ${rm(r.sp)}</small></div>`}).join('')
+    :'<p class="empty">Masukkan duit saku bulan ni di atas untuk mula 👆</p>';
+  // list
+  $('list').innerHTML=tx.length?tx.map(t=>{const c=CATS.find(x=>x.k===t.c);
+    return `<div class="tx"><div class="e" style="background:${c.bg}">${c.e}</div><div class="m"><b>${esc(t.n||c.n)}</b><small>${t.d.split('-').reverse().join('/')} · ${c.n}</small></div><b>-${rm(t.a)}</b><button class="x" data-id="${t.id}" aria-label="Padam">✕</button></div>`}).join('')
+    :'<p class="empty">Belum ada belanja bulan ni 🍃</p>';
+  $('t1').classList.toggle('on',!!view);$('t2').classList.toggle('on',!view);
+}
+$('mon').onchange=()=>{$('date').value=$('mon').value===today().slice(0,7)?today():$('mon').value+'-01';render()};
+$('allow').oninput=e=>{S.allow[$('mon').value]=Math.max(+e.target.value||0,0);save();const m=$('mon').value;renderKeep()};
+function renderKeep(){const v=$('allow').value;render();$('allow').value=v}
+$('t1').onclick=()=>{view=1;render()};$('t2').onclick=()=>{view=0;render()};
+$('add').onclick=()=>{const a=+$('amt').value;
+  if(!(a>0)){$('amt').focus();return}
+  S.tx.push({id:Date.now(),a,c:$('cat').value,n:$('note').value.trim(),d:$('date').value||today()});
+  save();$('amt').value='';$('note').value='';
+  if($('date').value.slice(0,7)!==$('mon').value)$('mon').value=$('date').value.slice(0,7);
+  render()};
+$('list').onclick=e=>{const b=e.target.closest('.x');if(!b)return;
+  S.tx=S.tx.filter(t=>t.id!=b.dataset.id);save();render()};
+render();
+
+// PWA
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').style.display='block'});
+$('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').style.display='none'};
+</script>
+</body>
+</html>
